@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, CircleMarker, Marker, Popup, useMap, } from 'r
 import 'leaflet/dist/leaflet.css';
 import './App.css';
 import AuthForm, { type AuthUser } from './AuthForm';
+import AddPlaceForm from './AddPlaceForm';
 
 type Place = {
     ID: number;
@@ -33,9 +34,9 @@ const App = () => {
     });
     const [showAuth, setShowAuth] = useState(false);
     const [showAddPlace, setShowAddPlace] = useState(false);
+    const [reloadKey, setReloadKey] = useState(0);
 
     const handleAddPlaceClick = () => {
-        console.log('Add Place clicked, currentUser =', currentUser);
         if (currentUser) {
             setShowAddPlace(true);
         } else {
@@ -59,7 +60,7 @@ const App = () => {
             setPlaces(obj);
         };
         getAllPlaces();
-    }, []);
+    }, [reloadKey]);
 
     return (
         <div className="map-page">
@@ -80,7 +81,19 @@ const App = () => {
                     </p>
                 )}
 
-                {showAddPlace && <p>Add Place form comes in Step 4</p>}
+                {currentUser && showAddPlace && (
+                    <AddPlaceForm
+                        onAdded={() => {
+                            setReloadKey((k) => k + 1);
+                            setShowAddPlace(false);
+                        }}
+                        onCancel={() => setShowAddPlace(false)}
+                        onUnauthorized={() => {
+                            handleLogout();
+                            setShowAuth(true);
+                        }}
+                    />
+                )}
 
                 <ul>
                     {places.map((p) => (

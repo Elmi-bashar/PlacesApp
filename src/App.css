@@ -147,3 +147,24 @@ body {
     color: #c00;
     font-size: 14px;
 }
+/* Add Place form */
+.add-place-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.add-place-form h3 {
+    margin: 0;
+}
+
+.add-place-form input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
