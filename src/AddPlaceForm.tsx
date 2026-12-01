@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
 type AddPlaceFormProps = {
     onAdded: () => void;
@@ -12,7 +12,7 @@ const AddPlaceForm = ({ onAdded, onCancel, onUnauthorized }: AddPlaceFormProps) 
     const [longitude, setLongitude] = useState('');
     const [message, setMessage] = useState('');
 
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         setMessage('');
 

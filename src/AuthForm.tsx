@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
 export type AuthUser = {
     ID: number;
@@ -16,7 +16,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     const [isRegister, setIsRegister] = useState(false);
     const [message, setMessage] = useState('');
 
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         setMessage('');
 
