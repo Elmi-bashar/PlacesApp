@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Marker, Popup, useMap, useMapEvents, } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import './App.css';
-import AuthForm, { type AuthUser } from './AuthForm';
-import AddPlaceForm from './AddPlaceForm';
+import AuthForm, { type AuthUser } from './components/auth/AuthForm';
+import AddPlaceForm from './components/places/AddPlaceForm';
 
 type Place = {
     ID: number;
