@@ -1,3 +1,4 @@
+// AddPlaceForm: renders a form to add a new place; props: onAdded, onCancel, onUnauthorized, picked (map-clicked lat/lng or null), userId.
 import { useState, type SubmitEvent } from 'react';
 
 type AddPlaceFormProps = {

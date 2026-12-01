@@ -1,3 +1,4 @@
+// AuthForm: renders the login/register form; props: onSuccess (called with the logged-in AuthUser).
 import { useState, type SubmitEvent } from 'react';
 
 export type AuthUser = {
