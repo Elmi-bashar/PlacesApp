@@ -1,4 +1,3 @@
-// App: renders the main layout (login/register, places list, Leaflet map, Add Place form); takes no props.
 import { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Marker, Popup, useMap, useMapEvents, } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
