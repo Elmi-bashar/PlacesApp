@@ -100,6 +100,7 @@ const App = () => {
                             setPickedPos(null);
                         }}
                         picked={pickedPos}
+                        userId={currentUser.ID}
                         onCancel={() => setShowAddPlace(false)}
                         onUnauthorized={() => {
                             handleLogout();

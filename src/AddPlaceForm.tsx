@@ -5,9 +5,10 @@ type AddPlaceFormProps = {
     onCancel: () => void;
     onUnauthorized: () => void;
     picked: { lat: number; lng: number } | null;
+    userId: number;
 };
 
-const AddPlaceForm = ({ onAdded, onCancel, onUnauthorized, picked }: AddPlaceFormProps) => {
+const AddPlaceForm = ({ onAdded, onCancel, onUnauthorized, picked, userId }: AddPlaceFormProps) => {
     const [name, setName] = useState('');
     const [latitude, setLatitude] = useState(picked ? picked.lat.toFixed(6) : '');
     const [longitude, setLongitude] = useState(picked ? picked.lng.toFixed(6) : '');
@@ -50,6 +51,7 @@ const AddPlaceForm = ({ onAdded, onCancel, onUnauthorized, picked }: AddPlaceFor
                         Name: name.trim(),
                         Latitude: lat,
                         Longitude: lng,
+                        UserID: userId,
                     }),
                 },
             );
