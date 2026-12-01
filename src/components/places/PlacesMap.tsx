@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import FocusPlace from './FocusPlace';
-import type { Place } from './types';
+import type { Place } from '../../types';
 
 type PlacesMapProps = {
     places: Place[];
