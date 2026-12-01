@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { MapContainer, TileLayer, CircleMarker, Marker, Popup, useMap, } from 'react-leaflet';
+import { MapContainer, TileLayer, CircleMarker, Marker, Popup, useMap, useMapEvents, } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import './App.css';
 import AuthForm, { type AuthUser } from './AuthForm';
@@ -25,6 +25,16 @@ const FocusPlace = ({ place }: { place: Place | null }) => {
     return null;
 };
 
+type LatLng = { lat: number; lng: number };
+
+// Listens for clicks on the map and reports the clicked coordinates
+const MapClickPicker = ({ onPick }: { onPick: (pos: LatLng) => void }) => {
+    useMapEvents({
+        click: (e) => onPick({ lat: e.latlng.lat, lng: e.latlng.lng }),
+    });
+    return null;
+};
+
 const App = () => {
     const [places, setPlaces] = useState<Place[]>([]);
     const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
@@ -35,6 +45,7 @@ const App = () => {
     const [showAuth, setShowAuth] = useState(false);
     const [showAddPlace, setShowAddPlace] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
+    const [pickedPos, setPickedPos] = useState<LatLng | null>(null);
 
     const handleAddPlaceClick = () => {
         if (currentUser) {
@@ -86,7 +97,9 @@ const App = () => {
                         onAdded={() => {
                             setReloadKey((k) => k + 1);
                             setShowAddPlace(false);
+                            setPickedPos(null);
                         }}
+                        picked={pickedPos}
                         onCancel={() => setShowAddPlace(false)}
                         onUnauthorized={() => {
                             handleLogout();
@@ -131,6 +144,14 @@ const App = () => {
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
                 <FocusPlace place={selectedPlace} />
+                {showAddPlace && <MapClickPicker onPick={setPickedPos} />}
+                {showAddPlace && pickedPos && (
+                    <CircleMarker
+                        center={[pickedPos.lat, pickedPos.lng]}
+                        radius={10}
+                        pathOptions={{ color: 'red', fillColor: 'red', fillOpacity: 0.6 }}
+                    />
+                )}
                 {places.map((p) => (
                     selectedPlace?.ID === p.ID ? (
                         <Marker

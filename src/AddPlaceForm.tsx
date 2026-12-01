@@ -4,13 +4,24 @@ type AddPlaceFormProps = {
     onAdded: () => void;
     onCancel: () => void;
     onUnauthorized: () => void;
+    picked: { lat: number; lng: number } | null;
 };
 
-const AddPlaceForm = ({ onAdded, onCancel, onUnauthorized }: AddPlaceFormProps) => {
+const AddPlaceForm = ({ onAdded, onCancel, onUnauthorized, picked }: AddPlaceFormProps) => {
     const [name, setName] = useState('');
-    const [latitude, setLatitude] = useState('');
-    const [longitude, setLongitude] = useState('');
+    const [latitude, setLatitude] = useState(picked ? picked.lat.toFixed(6) : '');
+    const [longitude, setLongitude] = useState(picked ? picked.lng.toFixed(6) : '');
     const [message, setMessage] = useState('');
+    const [prevPicked, setPrevPicked] = useState(picked);
+
+    // When a new spot is clicked on the map, fill in its coordinates
+    if (picked !== prevPicked) {
+        setPrevPicked(picked);
+        if (picked) {
+            setLatitude(picked.lat.toFixed(6));
+            setLongitude(picked.lng.toFixed(6));
+        }
+    }
 
     const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -77,14 +88,14 @@ const AddPlaceForm = ({ onAdded, onCancel, onUnauthorized }: AddPlaceFormProps) 
             <input
                 type="number"
                 step="any"
-                placeholder="Latitude (e.g. 62.60)"
+                placeholder="Latitude (or click the map)"
                 value={latitude}
                 onChange={(e) => setLatitude(e.target.value)}
             />
             <input
                 type="number"
                 step="any"
-                placeholder="Longitude (e.g. 29.76)"
+                placeholder="Longitude (or click the map)"
                 value={longitude}
                 onChange={(e) => setLongitude(e.target.value)}
             />
