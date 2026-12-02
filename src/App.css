@@ -168,3 +168,15 @@ body {
     border-radius: 6px;
     font-size: 14px;
 }
+
+@media (max-width: 600px) {
+    .places-panel {
+        top: auto;
+        bottom: 12px;
+        left: 12px;
+        width: calc(100% - 24px);
+        max-width: none;
+        max-height: 35dvh;
+        padding: 12px;
+    }
+}
