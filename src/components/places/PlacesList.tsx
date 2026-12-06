@@ -1,4 +1,5 @@
 import type { Place } from '../../types';
+import { useEffect, useRef } from 'react';
 
 type PlacesListProps = {
     places: Place[];
@@ -7,10 +8,22 @@ type PlacesListProps = {
 };
 
 const PlacesList = ({ places, selectedPlace, onSelect }: PlacesListProps) => {
+    const selectedItemRef = useRef<HTMLLIElement>(null);
+
+    useEffect(() => {
+        selectedItemRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest',
+        });
+    }, [selectedPlace]);
+
     return (
         <ul>
             {places.map((p) => (
-                <li key={p.ID}>
+                <li
+                    key={p.ID}
+                    ref={selectedPlace?.ID === p.ID ? selectedItemRef : null}
+                >
                     <button
                         type="button"
                         onClick={() => onSelect(p)}
