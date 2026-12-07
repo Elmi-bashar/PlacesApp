@@ -21,6 +21,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         e.preventDefault();
         setMessage('');
 
+        // Chooses the server route. Register sends the name and password to /api/users to create an account. Login sends them to /api/login, which returns a token.
         const endpoint = isRegister ? '/api/users' : '/api/login';
 
         try {
@@ -47,8 +48,11 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             const data = await response.json();
 
             if (data.Token) {
+                // Saves the token. AddPlaceForm reads this later and sends it so the server knows the user is logged in.
                 localStorage.setItem('token', data.Token);
+                // Saves the user (ID, Name, Token) so App can restore the login after a page refresh.
                 localStorage.setItem('user', JSON.stringify(data));
+                // Tells App this user is logged in. App then sets currentUser and can open the Add Place form.
                 onSuccess(data);
             } else {
                 // If /api/users creates the account without returning a token
