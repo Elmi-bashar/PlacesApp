@@ -189,3 +189,149 @@ body {
 .place-row > button:first-child {
     flex: 1;
 }
+/* + Add Place and the chevron list button side by side in the panel header */
+.panel-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Chevron toggle button. Round, no border, overrides the full-width panel button style. */
+.places-panel .chevron-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #444;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.places-panel .chevron-btn:hover {
+    background: #f0f0f0;
+}
+
+/* Highlighted while the list is open */
+.places-panel .chevron-btn.open {
+    background: #e8efff;
+    color: #2563eb;
+}
+
+.places-panel .chevron-btn:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+/* Chevron: a small square with two borders, turned 45deg so it points down (list closed) */
+.chevron {
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s;
+}
+
+/* List open: the chevron flips so it points up */
+.chevron-btn.open .chevron {
+    transform: translateY(2px) rotate(-135deg);
+}
+
+/* Top-right account area: no background box, just small rounded pills on the map */
+.auth-bar {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+}
+
+/* "Logged in as" pill: slightly see-through with a blur so it stays readable over the map */
+.auth-bar .user-name {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(6px);
+    color: #333;
+    box-shadow: 0 2px 8px #0002;
+}
+
+.auth-bar button {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 999px;
+    font: inherit;
+    cursor: pointer;
+    box-shadow: 0 2px 8px #0002;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+/* Small press effect */
+.auth-bar button:active {
+    transform: scale(0.96);
+}
+
+.auth-bar .login-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.auth-bar .login-btn:hover {
+    background: #1d4ed8;
+}
+
+.auth-bar .signout-btn {
+    background: white;
+    color: #c00;
+}
+
+.auth-bar .signout-btn:hover {
+    background: #fee2e2;
+}
+
+@media (max-width: 600px) {
+    .auth-bar {
+        top: 12px;
+        right: 12px;
+    }
+}
+/* Minimized panel: same frosted pill look as the top-right login area */
+.places-panel.collapsed {
+    width: auto;
+    padding: 6px 6px 6px 14px;
+    border-radius: 999px;
+    /* See-through white with a blur so the map shows softly behind it */
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 2px 8px #0002;
+    overflow: visible;
+    transition: transform 0.1s;
+}
+
+/* Small press effect, like the login pills */
+.places-panel.collapsed:active {
+    transform: scale(0.98);
+}
+
+.places-panel.collapsed .panel-header {
+    margin-bottom: 0;
+    gap: 12px;
+}
+
+.places-panel.collapsed h2 {
+    font-size: 15px;
+}
+
+.places-panel.collapsed .chevron-btn {
+    width: 30px;
+    height: 30px;
+}

@@ -32,6 +32,10 @@ const App = () => {
     const [pickedPos, setPickedPos] = useState<LatLng | null>(null);
     // The place being edited. null means the form is for adding, not editing.
     const [editingPlace, setEditingPlace] = useState<Place | null>(null);
+    // true = the places list is open. The toggle button flips it so the map can be seen full-size.
+    const [showList, setShowList] = useState(true);
+    // true = after logging in, open the add-place form (only when login was started from + Add Place).
+    const [addAfterLogin, setAddAfterLogin] = useState(false);
 
     // + Add Place button. If someone is logged in, open the add-place form. If not, open the login popup instead.
     const handleAddPlaceClick = () => {
@@ -39,6 +43,7 @@ const App = () => {
         if (currentUser) {
             setShowAddPlace(true);
         } else {
+            setAddAfterLogin(true);
             setShowAuth(true);
         }
     };
@@ -65,24 +70,36 @@ const App = () => {
     }, [reloadKey]);
     // reloadKey is increased by AddPlaceForm's onAdded, so this fetch runs again and the new place appears in the list.
 
+    // The panel shrinks into a small frosted pill when the list is hidden and no add/edit form is open.
+    const isCollapsed = !showList && !(currentUser && (showAddPlace || editingPlace));
+
     return (
         <div className="map-page">
-            <div className="places-panel">
+            {/* The extra "collapsed" class switches the panel to the compact pill style in App.css. */}
+            <div className={isCollapsed ? 'places-panel collapsed' : 'places-panel'}>
                 <div className="panel-header">
                     <h2>Places</h2>
-                    <button type="button" className="add-btn" onClick={handleAddPlaceClick}>
-                        + Add Place
-                    </button>
-                </div>
-
-                {currentUser && (
-                    <p className="user-badge">
-                        Logged in as {currentUser.Name}{' '}
-                        <button type="button" className="link-btn" onClick={handleLogout}>
-                            Logout
+                    <div className="panel-actions">
+                        {/* Chevron button: opens and closes the places list. The "open" class highlights it while the list is showing. */}
+                        <button
+                            type="button"
+                            className={showList ? 'chevron-btn open' : 'chevron-btn'}
+                            aria-expanded={showList}
+                            aria-label={showList ? 'Hide places list' : 'Show places list'}
+                            title={showList ? 'Hide list' : 'Show list'}
+                            onClick={() => setShowList((open) => !open)}
+                        >
+                            {/* Chevron drawn in CSS: points down when the list is closed and flips up when it is open (the "open" class). */}
+                            <span className="chevron" aria-hidden="true" />
                         </button>
-                    </p>
-                )}
+                        {/* + Add Place only shows while the panel is expanded. The collapsed pill keeps just the title and the chevron. */}
+                        {!isCollapsed && (
+                            <button type="button" className="add-btn" onClick={handleAddPlaceClick}>
+                                + Add Place
+                            </button>
+                        )}
+                    </div>
+                </div>
 
                 {/* Shows AddPlaceForm only when someone is logged in AND they clicked + Add Place. This is the only-after-login rule. */}
                 {currentUser && (showAddPlace || editingPlace) && (
@@ -109,19 +126,22 @@ const App = () => {
                     />
                 )}
 
-                <PlacesList
-                    places={places}
-                    selectedPlace={selectedPlace}
-                    onSelect={setSelectedPlace}
-                    currentUserId={currentUser ? currentUser.ID : null}
-                    onEdit={(place) => {
+                {/* The list only renders while showList is true, so hiding it shrinks the panel and frees the map. */}
+                {showList && (
+                    <PlacesList
+                        places={places}
+                        selectedPlace={selectedPlace}
+                        onSelect={setSelectedPlace}
+                        currentUserId={currentUser ? currentUser.ID : null}
+                        onEdit={(place) => {
                         // Open the same form in edit mode, filled with this place.
-                        setSelectedPlace(place);
-                        setEditingPlace(place);
-                        setShowAddPlace(false);
-                        setPickedPos(null);
-                    }}
-                />
+                            setSelectedPlace(place);
+                            setEditingPlace(place);
+                            setShowAddPlace(false);
+                            setPickedPos(null);
+                        }}
+                    />
+                )}
             </div>
             <PlacesMap
                 places={places}
@@ -138,7 +158,30 @@ const App = () => {
                     />
                 )}
             </PlacesMap>
-            {/* Login/register popup. It appears when a logged-out user clicks + Add Place. */}
+            {/* Top-right account area: a Login button when logged out, the user's name and Sign out when logged in. */}
+            <div className="auth-bar">
+                {currentUser ? (
+                    <>
+                        <span className="user-name">Logged in as <strong>{currentUser.Name}</strong></span>
+                        <button type="button" className="signout-btn" onClick={handleLogout}>
+                            Sign out
+                        </button>
+                    </>
+                ) : (
+                    <button
+                        type="button"
+                        className="login-btn"
+                        onClick={() => {
+                            // Plain login from the corner: do not open the add-place form afterwards.
+                            setAddAfterLogin(false);
+                            setShowAuth(true);
+                        }}
+                    >
+                        Login
+                    </button>
+                )}
+            </div>
+            {/* Login/register popup. It opens from the top-right Login button, or when a logged-out user clicks + Add Place. */}
             {showAuth && (
                 <div className="modal-backdrop" onClick={() => setShowAuth(false)}>
                     <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -146,7 +189,9 @@ const App = () => {
                             onSuccess={(u) => {
                                 setCurrentUser(u);
                                 setShowAuth(false);
-                                setShowAddPlace(true);
+                                // Open the add-place form only if login was started from + Add Place.
+                                setShowAddPlace(addAfterLogin);
+                                setAddAfterLogin(false);
                             }}
                         />
                     </div>
