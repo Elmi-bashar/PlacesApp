@@ -1,5 +1,7 @@
-// AddPlaceForm: renders a form to add a new place; props: onAdded, onCancel, onUnauthorized, picked (map-clicked lat/lng or null), userId.
+// AddPlaceForm: renders a form to add a new place or edit one; props: onAdded, onCancel, onUnauthorized, picked (map-clicked lat/lng or null), userId, editingPlace.
 import { useState, type SubmitEvent } from 'react';
+import PlaceFields from './PlaceFields';
+import { savePlace } from './savePlace';
 import type { Place } from '../../types';
 
 type AddPlaceFormProps = {
@@ -53,31 +55,15 @@ const AddPlaceForm = ({ onAdded, onCancel, onUnauthorized, picked, userId, editi
             return;
         }
 
-        // Reads the token AuthForm saved at login. The server rejects the add-place request if this is missing.
-        const token = localStorage.getItem('token');
-
         try {
-            // Edit sends PUT to /api/places/:id. Add sends POST to /api/places.
-            const url = editingPlace
-                ? import.meta.env.VITE_SERVER_URL + '/api/places/' + editingPlace.ID
-                : import.meta.env.VITE_SERVER_URL + '/api/places';
-
-            const response = await fetch(url, {
-                method: editingPlace ? 'PUT' : 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    // Sends the token to the server. This is what makes adding a place possible only after login.
-                    Authorization: 'Bearer ' + token,
-                },
-                body: JSON.stringify({
-                    Name: name.trim(),
-                    Latitude: lat,
-                    Longitude: lng,
-                    // The logged-in user's ID. The server checks it matches the user inside the token, otherwise it returns 403.
-                    UserID: userId,
-                }),
-            },
-            );
+            // savePlace.ts sends PUT (edit) or POST (add) with the login token.
+            const response = await savePlace(editingPlace, {
+                Name: name.trim(),
+                Latitude: lat,
+                Longitude: lng,
+                // The logged-in user's ID. The server checks it matches the user inside the token, otherwise it returns 403.
+                UserID: userId,
+            });
 
             // 401 means the token is missing or invalid. 403 means the token belongs to a different user. App logs the user out.
             if (response.status === 401 || response.status === 403) {
@@ -106,25 +92,14 @@ const AddPlaceForm = ({ onAdded, onCancel, onUnauthorized, picked, userId, editi
 
             {message && <p className="auth-message">{message}</p>}
 
-            <input
-                type="text"
-                placeholder="Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-            />
-            <input
-                type="number"
-                step="any"
-                placeholder="Latitude (or click the map)"
-                value={latitude}
-                onChange={(e) => setLatitude(e.target.value)}
-            />
-            <input
-                type="number"
-                step="any"
-                placeholder="Longitude (or click the map)"
-                value={longitude}
-                onChange={(e) => setLongitude(e.target.value)}
+            {/* The three inputs. The values stay here in AddPlaceForm; PlaceFields only shows them. */}
+            <PlaceFields
+                name={name}
+                latitude={latitude}
+                longitude={longitude}
+                onNameChange={setName}
+                onLatitudeChange={setLatitude}
+                onLongitudeChange={setLongitude}
             />
 
             <button type="submit" className="add-btn">{editingPlace ? 'Save changes' : 'Save place'}</button>

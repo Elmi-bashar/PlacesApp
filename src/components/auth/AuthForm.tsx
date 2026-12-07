@@ -1,5 +1,8 @@
 // AuthForm: renders the login/register form; props: onSuccess (called with the logged-in AuthUser).
 import { useState, type SubmitEvent } from 'react';
+import AuthFields from './AuthFields';
+import AuthModeToggle from './AuthModeToggle';
+import { sendAuthRequest } from './authRequest';
 
 export type AuthUser = {
     ID: number;
@@ -21,18 +24,9 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         e.preventDefault();
         setMessage('');
 
-        // Chooses the server route. Register sends the name and password to /api/users to create an account. Login sends them to /api/login, which returns a token.
-        const endpoint = isRegister ? '/api/users' : '/api/login';
-
         try {
-            const response = await fetch(
-                import.meta.env.VITE_SERVER_URL + endpoint,
-                {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, password }),
-                },
-            );
+            // Sends the request to /api/users (register) or /api/login (login). The fetch itself lives in authRequest.ts.
+            const response = await sendAuthRequest(isRegister, name, password);
 
             if (!response.ok) {
                 if (response.status === 401) {
@@ -71,33 +65,23 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
             {message && <p className="auth-message">{message}</p>}
 
-            <input
-                type="text"
-                placeholder="Username"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-            />
-
-            <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+            {/* Username and password inputs. The values stay here in AuthForm; AuthFields only shows them. */}
+            <AuthFields
+                name={name}
+                password={password}
+                onNameChange={setName}
+                onPasswordChange={setPassword}
             />
 
             <button type="submit">{isRegister ? 'Register' : 'Login'}</button>
 
-            <button
-                type="button"
-                onClick={() => {
+            <AuthModeToggle
+                isRegister={isRegister}
+                onToggle={() => {
                     setIsRegister(!isRegister);
                     setMessage('');
                 }}
-            >
-                {isRegister
-                    ? 'Already have an account? Login'
-                    : 'Need an account? Register'}
-            </button>
+            />
         </form>
     );
 };
