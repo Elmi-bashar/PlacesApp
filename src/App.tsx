@@ -70,6 +70,14 @@ const App = () => {
     }, [reloadKey]);
     // reloadKey is increased by AddPlaceForm's onAdded, so this fetch runs again and the new place appears in the list.
 
+    // The logged-in user's own places go first (newest first), then everyone else's (newest first).
+    // places is already sorted by ID high to low, and filter keeps that order inside each group.
+    const listPlaces = currentUser
+        ? [
+            ...places.filter((p) => p.UserID === currentUser.ID),
+            ...places.filter((p) => p.UserID !== currentUser.ID),
+        ]
+        : places;
     // The panel shrinks into a small frosted pill when the list is hidden and no add/edit form is open.
     const isCollapsed = !showList && !(currentUser && (showAddPlace || editingPlace));
 
@@ -129,7 +137,7 @@ const App = () => {
                 {/* The list only renders while showList is true, so hiding it shrinks the panel and frees the map. */}
                 {showList && (
                     <PlacesList
-                        places={places}
+                        places={listPlaces}
                         selectedPlace={selectedPlace}
                         onSelect={setSelectedPlace}
                         currentUserId={currentUser ? currentUser.ID : null}
