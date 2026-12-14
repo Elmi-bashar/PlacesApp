@@ -353,3 +353,197 @@ body {
     box-sizing: border-box;
     opacity: 0.7;
 }
+
+/* ---------- Places list items ---------- */
+/* Place button: icon, name and coordinates. Overrides the plain .places-panel button style. */
+.places-panel .place-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 10px 12px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid transparent;
+    border-radius: 10px;
+    color: #1e293b;
+    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.places-panel .place-btn:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+/* Selected: orange like before, plus a dark left border and bold name so it does not rely on colour. */
+.places-panel .place-btn.selected {
+    background: orange;
+    border-color: #9a3412;
+    border-left-color: #431407;
+    box-shadow: 0 2px 8px rgba(154, 52, 18, 0.25);
+}
+
+.place-icon {
+    display: flex;
+    flex-shrink: 0;
+    color: #2563eb;
+}
+
+.place-btn.selected .place-icon {
+    color: #431407;
+}
+
+.place-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.place-name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.place-btn.selected .place-name {
+    font-weight: 800;
+}
+
+.place-coords {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.place-btn.selected .place-coords {
+    color: #431407;
+}
+
+/* ---------- Edit and Delete ---------- */
+/* Colourblind-friendly: blue (#0072B2) and dark red come from palettes that stay distinct for common colour blindness,
+   and the two buttons also differ by icon, text and style (outlined Edit, filled Delete). */
+.place-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.places-panel .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    margin: 0;
+    padding: 7px 12px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.places-panel .edit-btn {
+    background: white;
+    color: #0072b2;
+    border-color: #0072b2;
+}
+
+.places-panel .edit-btn:hover {
+    background: #0072b2;
+    color: white;
+}
+
+.places-panel .delete-btn {
+    background: #b91c1c;
+    color: white;
+    border-color: #b91c1c;
+}
+
+.places-panel .delete-btn:hover {
+    background: #7f1d1d;
+    border-color: #7f1d1d;
+}
+
+/* Clear keyboard focus ring for every list button. */
+.places-panel .place-btn:focus-visible,
+.places-panel .action-btn:focus-visible {
+    outline: 3px solid #111;
+    outline-offset: 2px;
+}
+
+/* ---------- Main actions: + Add Place and Save ---------- */
+/* Same shape as Edit/Delete (rounded, icon + text), filled with the colour-safe blue. */
+.places-panel .primary-btn {
+    background: #0072b2;
+    color: white;
+    border-color: #0072b2;
+    white-space: nowrap;
+}
+
+.places-panel .primary-btn:hover {
+    background: #005a8c;
+    border-color: #005a8c;
+}
+
+/* Save stretches across the form with the icon and text centred. */
+.places-panel .save-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 12px;
+}
+
+/* Form header: "New place" on the left, X on the right. */
+.form-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* X (cancel) button: round and borderless, overrides the full-width panel button style. */
+.places-panel .close-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #475569;
+    transition: background 0.15s, color 0.15s;
+}
+
+.places-panel .close-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.places-panel .close-btn:focus-visible,
+.places-panel .primary-btn:focus-visible {
+    outline: 3px solid #111;
+    outline-offset: 2px;
+}
+
+/* ---------- Icon-only Edit and Delete ---------- */
+/* Square icon buttons on the same row as the place, vertically centred so the row reads as one line. */
+.places-panel .place-row {
+    margin-bottom: 6px;
+}
+
+.places-panel .icon-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 10px;
+}
+
+.places-panel .icon-btn svg {
+    width: 18px;
+    height: 18px;
+}

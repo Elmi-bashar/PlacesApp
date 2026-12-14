@@ -6,6 +6,7 @@ import AuthModal from './components/auth/AuthModal';
 import MapArea from './components/map/MapArea';
 import type { LatLng } from './components/map/MapClickPicker';
 import PlacesPanel from './components/places/PlacesPanel';
+import { deletePlace } from './components/places/deletePlace';
 import type { Place } from './types';
 
 // App keeps all the shared state and passes data and callbacks down to the smaller components.
@@ -90,6 +91,27 @@ const App = () => {
         setPickedPos(null);
     };
 
+    // Delete button in the list: ask first, delete on the server, then reload so the place leaves the list and the map.
+    const handleDelete = async (place: Place) => {
+        if (!window.confirm(`Delete "${place.Name}"? This can't be undone.`)) return;
+
+        const res = await deletePlace(place.ID);
+        // Token missing or expired: log out and show the login popup.
+        if (res.status === 401) {
+            handleUnauthorized();
+            return;
+        }
+        if (!res.ok) {
+            alert('Could not delete the place. Please try again.');
+            return;
+        }
+
+        // Clear the selection or the open edit form if they were showing the deleted place.
+        if (selectedPlace?.ID === place.ID) setSelectedPlace(null);
+        if (editingPlace?.ID === place.ID) setEditingPlace(null);
+        setReloadKey((k) => k + 1);
+    };
+
     useEffect(() => {
         const getAllPlaces = async () => {
             const data = await fetch(
@@ -135,6 +157,7 @@ const App = () => {
                 onCancelForm={handleCancelForm}
                 onUnauthorized={handleUnauthorized}
                 onEdit={handleEdit}
+                onDelete={handleDelete}
             />
             {/* The map gets all places and the same selectedPlace, so clicking in the list or on the map selects in both. */}
             <MapArea

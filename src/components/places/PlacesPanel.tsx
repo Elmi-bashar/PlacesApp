@@ -24,6 +24,7 @@ type PlacesPanelProps = {
     onCancelForm: () => void;
     onUnauthorized: () => void;
     onEdit: (place: Place) => void;
+    onDelete: (place: Place) => void;
 };
 
 const PlacesPanel = ({
@@ -42,6 +43,7 @@ const PlacesPanel = ({
     onCancelForm,
     onUnauthorized,
     onEdit,
+    onDelete,
 }: PlacesPanelProps) => {
     // The extra "collapsed" class switches the panel to the compact pill style in App.css.
     const panelClass = isCollapsed ? 'places-panel collapsed' : 'places-panel';
@@ -77,6 +79,7 @@ const PlacesPanel = ({
                     onSelect={onSelect}
                     currentUserId={currentUser ? currentUser.ID : null}
                     onEdit={onEdit}
+                    onDelete={onDelete}
                 />
             )}
         </div>

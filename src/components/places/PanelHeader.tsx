@@ -1,5 +1,6 @@
 // PanelHeader: the "Places" title with the chevron toggle and the + Add Place button.
 import ListToggleButton from './ListToggleButton';
+import { PlusIcon } from './ActionIcons';
 
 type PanelHeaderProps = {
     showList: boolean;
@@ -16,8 +17,9 @@ const PanelHeader = ({ showList, isCollapsed, onToggleList, onAddClick }: PanelH
                 <ListToggleButton showList={showList} onToggle={onToggleList} />
                 {/* + Add Place only shows while the panel is expanded. The collapsed pill keeps just the title and the chevron. */}
                 {!isCollapsed && (
-                    <button type="button" className="add-btn" onClick={onAddClick}>
-                        + Add Place
+                    <button type="button" className="action-btn primary-btn" onClick={onAddClick}>
+                        <PlusIcon />
+                        <span>Add Place</span>
                     </button>
                 )}
             </div>

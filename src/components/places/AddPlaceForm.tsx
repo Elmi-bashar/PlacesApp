@@ -1,6 +1,7 @@
 // AddPlaceForm: renders a form to add a new place or edit one; props: onAdded, onCancel, onUnauthorized, picked (map-clicked lat/lng or null), userId, editingPlace.
 import { useState, type SubmitEvent } from 'react';
 import PlaceFields from './PlaceFields';
+import { CheckIcon, CloseIcon } from './ActionIcons';
 import { savePlace } from './savePlace';
 import type { Place } from '../../types';
 
@@ -88,7 +89,19 @@ const AddPlaceForm = ({ onAdded, onCancel, onUnauthorized, picked, userId, editi
 
     return (
         <form className="add-place-form" onSubmit={handleSubmit}>
-            <h3>{editingPlace ? 'Edit place' : 'New place'}</h3>
+            {/* Form header: title on the left, X (cancel) on the right. */}
+            <div className="form-header">
+                <h3>{editingPlace ? 'Edit place' : 'New place'}</h3>
+                <button
+                    type="button"
+                    className="close-btn"
+                    onClick={onCancel}
+                    aria-label="Cancel"
+                    title="Cancel"
+                >
+                    <CloseIcon />
+                </button>
+            </div>
 
             {message && <p className="auth-message">{message}</p>}
 
@@ -102,9 +115,9 @@ const AddPlaceForm = ({ onAdded, onCancel, onUnauthorized, picked, userId, editi
                 onLongitudeChange={setLongitude}
             />
 
-            <button type="submit" className="add-btn">{editingPlace ? 'Save changes' : 'Save place'}</button>
-            <button type="button" className="link-btn" onClick={onCancel}>
-                Cancel
+            <button type="submit" className="action-btn primary-btn save-btn">
+                <CheckIcon />
+                <span>{editingPlace ? 'Save changes' : 'Save place'}</span>
             </button>
         </form>
     );
