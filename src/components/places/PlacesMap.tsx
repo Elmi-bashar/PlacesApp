@@ -1,8 +1,18 @@
 import type { ReactNode } from 'react';
-import { MapContainer, TileLayer, CircleMarker, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { divIcon } from 'leaflet';
+import MarkerClusterGroup from 'react-leaflet-cluster';
+import 'react-leaflet-cluster/dist/assets/MarkerCluster.css';
+import 'react-leaflet-cluster/dist/assets/MarkerCluster.Default.css';
 import 'leaflet/dist/leaflet.css';
 import FocusPlace from './FocusPlace';
 import type { Place } from '../../types';
+
+const blueDotIcon = divIcon({
+    className: 'place-dot',
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
+});
 
 type PlacesMapProps = {
     places: Place[];
@@ -31,32 +41,39 @@ const PlacesMap = ({ places, selectedPlace, onSelect, children }: PlacesMapProps
             />
             <FocusPlace place={selectedPlace} />
             {children}
-            {places.map((p) => (
-                selectedPlace?.ID === p.ID ? (
+            <MarkerClusterGroup
+                chunkedLoading
+                maxClusterRadius={50}
+                disableClusteringAtZoom={15}
+                showCoverageOnHover={false}
+                spiderfyOnMaxZoom={false}
+                zoomToBoundsOnClick={true}
+            >
+                {places.map((p) => (
                     <Marker
                         key={p.ID}
                         position={[p.Latitude, p.Longitude]}
-                    >
-                        <Popup>{p.Name}</Popup>
-                    </Marker>
-                ) : (
-                    <CircleMarker
-                        key={p.ID}
-                        center={[p.Latitude, p.Longitude]}
-                        radius={8}
-                        pathOptions={{
-                            color: 'lightblue',
-                            fillColor: 'blue',
-                            fillOpacity: 0.7,
-                        }}
+                        icon={blueDotIcon}
                         eventHandlers={{
                             click: () => onSelect(p),
                         }}
                     >
                         <Popup>{p.Name}</Popup>
-                    </CircleMarker>
-                )
-            ))}
+                    </Marker>
+                ))}
+            </MarkerClusterGroup>
+
+            {selectedPlace && (
+                <Marker
+                    position={[
+                        selectedPlace.Latitude,
+                        selectedPlace.Longitude,
+                    ]}
+                    zIndexOffset={1000}
+                >
+                    <Popup>{selectedPlace.Name}</Popup>
+                </Marker>
+            )}
         </MapContainer>
     );
 };
