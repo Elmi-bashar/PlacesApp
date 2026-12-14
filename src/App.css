@@ -345,3 +345,11 @@ body {
 .places-panel > .add-place-form {
     flex-shrink: 0;
 }
+
+.place-dot {
+    background: blue;
+    border: 2px solid lightblue;
+    border-radius: 50%;
+    box-sizing: border-box;
+    opacity: 0.7;
+}
